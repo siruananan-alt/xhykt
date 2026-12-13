@@ -1,0 +1,36 @@
+# 内部培训站 · 禁止搜索引擎抓取
+# 2026-12-13：全站 26 个页面均带 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+
+User-agent: *
+Disallow: /
+
+User-agent: Googlebot
+Disallow: /
+
+User-agent: Bingbot
+Disallow: /
+
+User-agent: Baiduspider
+Disallow: /
+
+User-agent: Sogou web spider
+Disallow: /
+
+User-agent: 360Spider
+Disallow: /
+
+User-agent: YisouSpider
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+# 说明：Disallow 全站会阻止爬虫读取页面内的 noindex。
+# 若将来发现某页面已被收录、需要主动移除，请临时把本文件改为：
+#   User-agent: *
+#   Allow: /
+# 让爬虫重新抓取读到 noindex（约 1-2 周），配合 Google Search Console /
+# 百度搜索资源平台的「移除网址」清除存量，再恢复 Disallow。
