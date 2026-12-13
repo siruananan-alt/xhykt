@@ -47,7 +47,7 @@ const LIVE = {
   apiUrl: (function(){
     if(window.ETRAIN_API) return window.ETRAIN_API;
     const q = new URLSearchParams(location.search).get('api');
-    if(q) return q;
+    if(q && (location.hostname==='localhost' || location.hostname==='127.0.0.1' || location.protocol==='file:')) return q;
     const h = location.hostname;
     const tcb = /(^|\.)tcloudbase(app)?\.com$/.test(h);
     const local = (h === 'localhost' || h === '127.0.0.1');
@@ -74,6 +74,7 @@ const LIVE = {
        正式域名忽略并顺手清掉（自愈），回落默认真实后端。 */
   const host = location.hostname;
   const devEnv = (host === 'localhost' || host === '127.0.0.1' || location.protocol === 'file:');
+  if(!devEnv){ LIVE.enabled = true; return; }
   if(q === '1'){ try{ localStorage.setItem('etrainLive','1'); }catch(e){} }
   if((q === '0' || sandbox === '1') && devEnv){ try{ localStorage.setItem('etrainLive','0'); }catch(e){} }
   let local = null;
@@ -819,6 +820,36 @@ window.LIVE.login = liveLogin;
 window.LIVE.refresh = liveRefresh;
 window.LIVE.wire = wireLiveWrites;
 window.LIVE.bootstrap = liveBootstrap;
+
+// After a long pause a range request may need a new temporary URL.
+// Only reuse a matching video still visible to this account in a new snapshot.
+document.addEventListener('error', async event => {
+  const player = event.target;
+  if (!(player instanceof HTMLVideoElement) || !LIVE.enabled || !LIVE.token || !player.src) return;
+  const src = player.src;
+  const old = new URL(src);
+  if (!old.searchParams.has('q-signature') || Date.now()-Number(player.dataset.linkRetry||0)<30000) return;
+  player.dataset.linkRetry = String(Date.now());
+  const time = player.currentTime;
+  const token = LIVE.token;
+  try {
+    const data = await liveApi('data', {page:livePageName()});
+    if (LIVE.token !== token || !player.isConnected || player.src !== src) return;
+    const urls = (data.courses || []).flatMap(c => (c.chapters || []).map(ch => ch.src));
+    const clips = Object.values(data.settings?.practiceVideos || {}).flat();
+    urls.push(...clips.map(clip => clip?.url));
+    const fresh = urls.find(url => typeof url === 'string' && url !== src &&
+      url.startsWith(old.origin+old.pathname+'?') && url.includes('q-signature='));
+    if (fresh) {
+      player.src = fresh;
+      if (time > 0) { player.currentTime = time; player.play().catch(()=>{}); }
+      return;
+    }
+  } catch(error) {
+    if (isAuthError(error)) { liveOnAuthExpired(); return; }
+  }
+  if (typeof toast === 'function') toast('视频暂时无法加载，请刷新重试。','err');
+}, true);
 /* 上传相关（2026-10-05）。挂 window 而非 LIVE：它们需要页面拿 file 对象和
    进度回调自己编排，不是「写完自动刷新」的那类小操作。
    注意： 教训（任务 G 踩过）：全局函数并非处处可用 —— `esc` 在 ui.js，
@@ -838,6 +869,11 @@ window.liveDelChapter = liveDelChapter;
    不会留下"看起来是假数据"的中间态（真数据到达即覆盖）。 */
 document.addEventListener('DOMContentLoaded', function(){
   if(!LIVE.enabled) return;
+  if(livePageName()==='login.html') {
+    // The login page only needs the current identity, no course or demo data.
+    try { LIVE.token=sessionStorage.getItem('etrainToken') || null; } catch {}
+    return;
+  }
   try{ wireLiveWrites(); }catch(e){ console.warn('[live] wire 失败', e); }
   liveBootstrap();
 });

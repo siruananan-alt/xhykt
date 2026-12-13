@@ -324,11 +324,11 @@ function doLogout(){
 }
 
 const PAGE_ROLE={  // 文件名 -> 该页本该属于的角色（首页 index.html 是所有角色共用，故不列入）
-  'community.html':'shared',
+  'community.html':'shared','pdf-reader.html':'shared',
   'login.html':'student','student-journey.html':'student','student-level.html':'student',
   'student-courses.html':'student','student-me.html':'student',
   'mentor.html':'mentor','mentor-mentee.html':'mentor','mentor-coach.html':'mentor','mentor-courses.html':'mentor',
-  // trainer.html 已不挂入口（保留文件留痕）。若要重新启用，加回 'trainer.html':'trainer' 并补 ROLES 项。
+  'trainer.html':'admin', // 未挂入口的旧页面也必须核对身份。
   'admin-dashboard.html':'admin','admin-journey.html':'admin',
   'admin-readiness.html':'admin','admin-courses.html':'admin',
   // 【2026-10-04 补齐】原网站管理端 9 页，缺的 5 页此前没建，切角色时会漏跳
@@ -421,7 +421,8 @@ function currentRole(){
        反过来，真实用户登录后 etrainWho 一定在（persistIdentity 与 token 同时写），
        所以这三条例外不会漏掉任何真实用户。 */
   const localFile=(location.protocol==='file:');
-  if(hasWho && !hasToken && !localFile && !isSandboxPreview()) return null;
+  if(!hasToken && !localFile && !isSandboxPreview() &&
+     (hasWho || !['localhost','127.0.0.1'].includes(location.hostname))) return null;
   const loggedIn=!!k||hasToken;
   if(!loggedIn) return null;                       // 未登录：不认任何身份
   if(k && ROLE_HOME[k]) return k;                  // 1. 显式角色（最准）
@@ -490,6 +491,7 @@ function showGuardNotice(){
    而 design-spec.html 恰好不引它（它不调后端），只有这样才能一并判对。
    注意： 别改回读 window.LIVE：踩过两次（详见 requireLogin 上方注释）。*/
 function isSandboxPreview(){
+  if(!['localhost','127.0.0.1'].includes(location.hostname) && location.protocol!=='file:') return false;
   try{
     const qs=new URLSearchParams(location.search);
     if(qs.get('sandbox')==='1') return true;
@@ -630,6 +632,7 @@ function renderRoleMenu(){
   const liveOn=(typeof window.LIVE!=='undefined'&&window.LIVE&&window.LIVE.enabled===true);
   if(liveOn){
     box.innerHTML=
+      '<a class="acct-i" role="menuitem" href="../../winter.html"><span class="acct-n"><b>寒假特辑</b><span>使用课程密码进入</span></span></a>'+
       `<button type="button" class="acct-i acct-out" data-acct-logout="1" role="menuitem">`+
         `<span class="acct-ico" aria-hidden="true">${ic('i-logout')}</span>`+
         `<span class="acct-n"><b>退出登录</b><span>清除本机会话，需重新登录</span></span>`+

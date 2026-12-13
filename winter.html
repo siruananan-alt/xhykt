@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="星禾云课堂寒假特辑，面向所有访客开放。">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
   <title>寒假特辑 · 星禾云课堂</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="app/assets/theme.css?v=1020brand2">
@@ -23,6 +24,13 @@
     .winter-access { width: fit-content; padding: .3rem .75rem; border-radius: 2rem; background: #fff; color: #245b44; }
     .winter-hero h1 { margin: .6rem 0 .5rem; font-size: clamp(2.5rem, 8vw, 5rem); line-height: 1.1; }
     .winter-hero p { margin: 0; line-height: 1.65; }
+    .winter-gate { max-width: 420px; margin-top: 1.6rem; }
+    .winter-gate label { display: block; margin-bottom: .5rem; font-weight: 700; }
+    .winter-fields { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+    .winter-fields input { flex: 1 1 13rem; min-width: 0; padding: .8rem; border-radius: .8rem; border: 1px solid #86ad9b; background: white; font-size: 16px; }
+    .winter-fields input:focus { outline: 2px solid #19774a; outline-offset: 2px; }
+    .winter-gate [role=alert] { color: #a02d18; margin-top: .6rem; }
+    @media(max-width:540px) { .winter-fields > * { width: 100%; } }
     .winter-courses { margin: 2rem 0 3rem; }
     .winter-courses h2 { margin-bottom: .75rem; }
     .winter-list { display: grid; gap: .75rem; margin: 1rem 0; padding: 0; list-style: none; }
@@ -43,15 +51,23 @@
   </header>
   <main class="winter-wrap">
     <section class="winter-hero" aria-labelledby="winter-title">
-      <p class="winter-access">公开课程 · 免登录</p>
+      <p class="winter-access">内部培训</p>
       <h1 id="winter-title">寒假特辑</h1>
-      <p>任选已上线的课程，即可直接观看。</p>
+      <form class="winter-gate" id="winter-gate" method="post">
+        <label for="winter-password">课程密码</label>
+        <div class="winter-fields">
+          <input id="winter-password" type="password" required maxlength="256" autocomplete="off" aria-describedby="winter-message" placeholder="请输入培训老师提供的密码">
+          <button type="submit" class="btn">进入课程</button>
+        </div>
+        <p id="winter-message" role="alert"></p>
+      </form>
+      <button type="button" id="winter-exit" class="btn ghost" hidden>退出特辑</button>
+      <noscript>请启用 JavaScript 后输入密码。</noscript>
     </section>
-    <section class="winter-courses" aria-labelledby="winter-courses-title">
-      <h2 id="winter-courses-title">寒假课程</h2>
+    <section class="winter-courses" hidden aria-labelledby="winter-courses-title">
+      <h2 id="winter-courses-title" tabindex="-1">寒假课程</h2>
       <p class="winter-progress" id="winter-progress" role="status"></p>
       <ol class="winter-list" id="winter-list"></ol>
-      <button class="btn ghost" id="winter-retry" type="button" hidden>重试加载视频</button>
       <section class="winter-player" id="winter-player" aria-labelledby="winter-playing" hidden>
         <h3 id="winter-playing" tabindex="-1"></h3>
         <video id="winter-video" controls playsinline preload="metadata"></video>
@@ -60,7 +76,7 @@
       <noscript>请启用 JavaScript 以查看课程目录和记录观看进度。</noscript>
     </section>
   </main>
-  <script src="app/assets/winter-catalog.js?v=meetinglesson1" defer></script>
-  <script src="app/assets/winter.js?v=meetinglesson2" defer></script>
+  <script src="app/assets/winter-catalog.js?v=internal1" defer></script>
+  <script src="app/assets/winter.js?v=internal1" defer></script>
 </body>
 </html>

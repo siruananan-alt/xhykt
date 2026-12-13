@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="robots" content="noindex, nofollow">
 <meta name="application-name" content="云课堂内部学习站">
 <link rel="icon" href="../../favicon.ico?v=1020green1" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=1020green1">
@@ -21,20 +22,8 @@
   <!-- 品牌侧：把业务结构讲清楚，让人知道自己在登什么 -->
   <section class="side">
     <a class="auth-brand" href="../../index.html" aria-label="返回云课堂内部学习站首页"><img src="../assets/brand-logo.svg?v=1020green1" alt="星禾云课堂" width="240" height="60"></a>
-    <h1 style="margin-top:var(--s4)">5 周走完 12 关<br>4 条线达标就转正</h1>
-    <p class="lead">
-      不是课程平台，是一套<b>能验收的培养体系</b>：
-      看完视频自动过「学」，交任务卡 + 考核由带教导师<b>人工批改</b>，
-      4 条达标线全绿才能转正。
-    </p>
-
-    <div class="stages">
-      <div class="s"><b>第 1 周</b><span>新手期 L01–L06 · 跑通一次完整推流</span></div>
-      <div class="s"><b>第 2–3 周</b><span>成长期 L07–L09 · 沉淀模板，冲月引流 800 人</span></div>
-      <div class="s"><b>第 4–5 周</b><span>成熟期 L10–L12 · 独立操盘 4 个账号，成果验收</span></div>
-    </div>
-
-    <!-- 【2026-10-05 收口】原「品牌插画位」虚线占位图已移除（正式登录页不放模板占位）。 -->
+    <h1 style="margin-top:var(--s4)">云课堂内部学习站</h1>
+    <p class="lead">内部课程请使用工号登录。参加寒假培训，请使用老师提供的课程密码。</p>
   </section>
 
   <!-- 表单侧 -->
@@ -44,12 +33,11 @@
 
     <!-- data-ok 由 app.js 的全局 bindForm 在校验通过后回调（同步）。
          注意： 不写死跳转：统一交给 onLoginOk()，由它按模式分流（真实=异步登录 / 沙盒=直接跳）。 -->
-    <form id="loginForm" data-form="loginForm" data-ok="onLoginOk()">
+    <form id="loginForm" method="post" data-form="loginForm" data-ok="onLoginOk()">
       <div class="fld">
         <label>工号 <span class="req">*</span></label>
-        <input type="text" name="wid" data-rule="wid" placeholder="如 S001 / M1 / admin" autocomplete="username">
-        <div class="tip">学员 S+数字，导师 M+数字，管理员 admin</div>
-        <div class="err">工号格式：字母开头，字母+数字（如 M1 / S001 / admin）</div>
+        <input type="text" name="wid" data-rule="wid" placeholder="请输入工号" autocomplete="username">
+        <div class="err">工号请以字母开头，仅使用字母和数字。</div>
         <div class="ok">工号格式正确</div>
       </div>
 
@@ -65,12 +53,9 @@
       <!-- 登录失败提示位（真实后端模式用；沙盒模式不显示） -->
       <div class="note danger" id="loginErr" hidden style="margin-top:var(--s3)"></div>
     </form>
-    <div style="margin-top:var(--s4)"><a class="btn ghost" href="../../winter.html">寒假特辑 · 免登录</a></div>
+    <div style="margin-top:var(--s4)"><a class="btn ghost" href="../../winter.html">寒假特辑 · 使用课程密码</a></div>
 
-    <!-- 🔴 2026-10-10 修复：加 min-height:44px —— 原高度仅 22px，低于移动端可点最小域（44px） -->
-    <a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;margin-top:var(--s6);font-size:13px;font-weight:700;min-height:44px">
-      <svg class="ic"><use href="#i-arrow-l"/></svg> 回到首页看这套系统怎么用
-    </a>
+
   </section>
 
 </main>
@@ -85,7 +70,7 @@
        不合格 -> 标红 + 阻止提交 + 吐司。
   2. **双模式**（由 live 开关决定，见页末 switchMode）：
      · **真实后端模式**（?live=1 / localStorage.etrainLive=1）：
-       提交 -> `LIVE.login(工号,密码)` -> 真实校验 -> 存 token -> `LIVE.refresh()` 拉全量 -> 按 role 跳首页。
+       提交 -> 真实校验 -> 存 token -> 按 role 跳首页。
        失败（密码错/网络）-> 表单下方红条显示后端原因，不跳转。
      · **沙盒模式**（etrainLive='0' 或 ?sandbox=1）：
        表单直接跳转（默认进学员首页），供离线演示与验收脚本使用。
@@ -98,12 +83,8 @@
   6. 窄屏（≤860px）左右分栏自动堆叠，品牌侧在上、表单侧在下，品牌插画位隐藏优先。
 -->
 
-<script src="../assets/app.js?v=1103bulk1"></script>
-<script src="../assets/readiness-rules.js?v=1019rd2"></script>
-<script src="../assets/mock-data.js?v=1105curriculum1"></script>
-<script src="../assets/mock-api.js?v=1019avatar1"></script>
-<script src="../assets/mock-api-live.js?v=1105curriculum1"></script>
-<script src="../assets/ui.js?v=1103bulk1"></script>
+<script src="../assets/app.js?v=internal1"></script>
+<script src="../assets/mock-api-live.js?v=internal2"></script>
 <script>
 /* 角色 -> 首页。注意： 与各页 data-role 一致（student/mentor/admin），trainer 已移除。 */
 const HOME={student:'../pages/student-journey.html',mentor:'../pages/mentor.html',admin:'../pages/admin-dashboard.html'};
@@ -122,7 +103,6 @@ async function doLiveLogin(wid,pw){
   if(btn){ btn.disabled=true; btn.textContent='登录中…'; }
   try{
     const user=await LIVE.login(wid,pw);          // 1. 真实校验，失败会 throw
-    await LIVE.refresh();                         // 2. 拉全量数据覆写 MOCK.DB
     const role=user && user.role;                 // 3. role 读后端返回，不猜
     if(!HOME[role]) throw new Error('该账号角色「'+role+'」暂无对应页面');
     /* 4. 【2026-10-04】把真实身份写进会话层 —— 与沙盒同源。
@@ -207,10 +187,13 @@ document.addEventListener('DOMContentLoaded',()=>{
      注意： 同样要 syncSession —— 免密跳转这条路径也要把身份落到会话层，
         否则守卫读到的是上一次的身份（或空），会误弹。 */
   if(live && LIVE.token){
-    LIVE.refresh().then(()=>{
-      const role=(LIVE.user && LIVE.user.role);
+    const token=LIVE.token;
+    liveApi('data',{page:'login.html'}).then(({user})=>{
+      if (token!==LIVE.token) return;
+      const role=user && user.role;
       if(HOME[role]){
-        syncSession(role, LIVE.user && LIVE.user.wid, LIVE.user && LIVE.user.name);
+        persistIdentity(user);
+        syncSession(role, user.wid, user.name);
         location.href=HOME[role];
       }
     }).catch(()=>{ /* token 失效 -> 留在登录页 */ });

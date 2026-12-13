@@ -1,9 +1,18 @@
 (() => {
   'use strict';
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     const rows = document.getElementById('winter-video-rows');
     if (!rows) return;
-    const fields = WinterCatalog.lessons.map((lesson, index) => {
+    let catalog;
+    try {
+      const token = sessionStorage.getItem('etrainToken');
+      if (!token) return;
+      catalog = await WinterCatalog.list({token});
+    } catch {
+      rows.textContent = '暂时无法读取寒假课程，请刷新重试。';
+      return;
+    }
+    const fields = catalog.lessons.map((lesson, index) => {
       const form = document.createElement('form');
       form.className = 'card';
       form.innerHTML = '<h3></h3><p class="hint" role="status">正在读取视频状态…</p>' +
@@ -18,7 +27,7 @@
         if (button.disabled) return;
         const file = input.files[0];
         if (!file) return;
-        if (published && !window.confirm('替换后，公开专区将播放新视频。确定上传并发布吗？')) return;
+        if (published && !window.confirm('替换后，寒假特辑将播放新视频。确定上传并发布吗？')) return;
         button.disabled = input.disabled = true;
         status.textContent = '正在准备上传…';
         try {
@@ -28,7 +37,7 @@
           if (!result?.ok) throw new Error('未收到发布确认');
           published = true;
           form.reset();
-          status.textContent = '已发布，访客可以在公开专区观看。';
+          status.textContent = '已发布，输入课程密码即可观看。';
           button.textContent = '替换并发布';
         } catch (error) {
           status.textContent = '上传未确认：' + error.message + '。请刷新核对发布状态后再试。';
@@ -48,8 +57,6 @@
         },
       };
     });
-    WinterCatalog.list().then(videos => {
-      fields.forEach((field, index) => field.update(videos[index], false));
-    }).catch(() => fields.forEach(field => field.update(null, true)));
+    fields.forEach((field, index) => field.update(catalog.videos[index], false));
   });
 })();
